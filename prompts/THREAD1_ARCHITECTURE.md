@@ -36,6 +36,7 @@ TaskRock v2 Plan Items (read as needed for scope & dependency alignment):
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/M-Priority1.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/M-Priority2.md
 - Tasks:
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-A00.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-A01.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-A02.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-A04.md

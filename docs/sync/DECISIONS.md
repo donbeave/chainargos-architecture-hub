@@ -12,6 +12,7 @@
 | **A00-4** | `WS-04` Dust Badge vs Wire Gap | Should outbound dust below threshold emit a display badge only or a typed wire gap flag across all 7 surfaces? | Preserve exact value fields cleanly; exclude dust noise cleanly per contract |
 | **A00-5** | Release & Merge Train | Authorize merging `ui-design-system#257 -> #259` + publishing `@chainargos/*@0.9.22`, plus merging `platform-proto`, `platform-demo-api`, and `infrastructure` persisted ops (`621` ops) | PR branch prep only; zero `main` merges or publishes until `GO` |
 | **A00-6** | Bare-Metal EPYC Rollout | Authorize executing validated provisioning scripts on the `3× 96c` EPYC build pool ahead of rented CI host shutdowns | Read-only hardware audit & IaC/systemd prep complete; zero host mutations until `GO` |
+| **A00-7** | `WS-04` Causal Ordering Tuple | Enforce strict intra-chain `(block_number, tx_index, position)` ordering (Bitcoin `(height, tx_index, vout_or_vin)`) vs cross-chain `(src_block_time, dst_block_time)` (+60 s skew + message/vault proof) | Standardized `(block_number, tx_index, position)` on EVM/TRON/BTC; cross-chain bridges use bounded `block_time` |
 
 ---
 
@@ -24,3 +25,38 @@
 - **DEC-INFRA-01 (No Blood Runner Rewrite / No `jj` / No `forge`/`carnage`):** Keep CI engine (`velnor-new`) in Rust and evolve via Mode 3 Hybrid Strangler (Mode-2 Direct Checks persistent warm EPYC daemon + thin GHA for releases/OIDC/forks); use `git-coworktree` + `mbx` + `mold`/`wild` (both `0xtlt/forge` and `carnage` benchmarked `NO-GO`).
 - **DEC-INFRA-02 (Zero-Build Reviewer Contract):** When signed EPYC/CI tree receipts exist for `HEAD^{tree}`, independent reviewers audit `git diff` + receipt only, running local `<60s` checks strictly on Tier-A math/security/ACL/SQL paths.
 - **DEC-INFRA-03 (`CPU_FREE` vs `CPU_HEAVY` Fleet Separation):** Never throttle zero-CPU Boundless Flash LLM tabs behind host CPU loadavg; isolate heavy builds onto EPYC (`288` threads, node-local Two-Layer XFS `reflink=1` CoW caches over `1 GbE`).
+
+---
+
+## 3. Proposed Policy & Architecture Locks (Thread 1 Sync, 2026-12-31 — Awaiting Owner Sign-Off)
+
+### `A00-1` — Supernode Firewall Policy (Sanctioned Address Behind Unsanctioned Exchange)
+- **Status:** Proposed (awaiting owner sign-off)
+- **Decision:** Enforce Two-Rule Supernode Firewall:
+  1. Hop 1 direct counterparties always evaluate regardless of `cex`/`dex` tags.
+  2. Hops `2..=5` through an unsanctioned supernode (`cex`, `dex`, `payment_processor`, `bridge_endpoint`) halt haircut taint propagation (`HopStopReason::SupernodeBoundary { entity_id, entity_type, hop }`) unless a deterministic pass-through proof exists (`deposit_forwarding`, verified `same_key`, or paired bridge message). Expose `SupernodeBoundary` explicitly on the wire as a transparent boundary disclosure.
+- **Invariant:** Prevents pooled omnibus deposits from causing false-positive compliance blocks while guaranteeing transparent wire disclosure of stopped paths.
+
+### `A00-2` — Directional vs. Both-Sides Coverage Gaps
+- **Status:** Proposed (awaiting owner sign-off)
+- **Decision:** Per-Direction Scoped `CoverageProof` (`Inbound` / `Outbound`) with fail-closed `Both` default for shared infrastructure/attribution gaps (`ListLoadOld`, `InitialLoadInFlight`, `WithheldLabel`, `IssuerFreezesBehind`, `ClusterJobStale`, `PolicyCellUndefined`). Strictly directional gaps (`HistoryTruncated(dir)`, `PairNotRead(dir)`, `InternalTracesAbsent(dir)`) degrade only the affected direction (`NOTHING_FOUND -> CANNOT_SAY`) while the unaffected direction retains its own sealed `DirectionProofToken`. Native `screening-core` and golden vectors share identical semantics.
+- **Invariant:** Eliminates native-vs-vector divergence while refusing to let an inbound gap fabricate an outbound false-clean or unnecessarily blind a verified opposite direction.
+
+### `A00-3` — `CRITICAL` Severity Tier Assignment
+- **Status:** Proposed (awaiting owner sign-off)
+- **Decision:** Bind Rule `R0` (`OwnOfac` — direct subject match on an authoritative statutory sanctions list: OFAC SDN, UN, EU, UK OFSI) to `CRITICAL` (`"Critical Rule Triggered"`, `Receive: DO_NOT`, `Send: DO_NOT`). Retain `OwnAuthority` (`R1`/`R2`), `OwnFreeze` (`R3`), `OrderedToListed` (`R5`), and `OrderedAfterFreeze` (`R5`) at `HIGH`. *(Fallback if owner retains `OwnOfac` at `HIGH`: explicitly mark `CRITICAL` as `ReservedStatutoryOverride` in `rules_v5.matrix.json` rather than leaving an unreachable enum variant.)* Keep `No score` and zero active `LOW`.
+- **Invariant:** Gives `CRITICAL` exact, legally defensible statutory meaning while preserving `No score` and zero active `LOW`.
+
+### `A00-4` — Dust / Poisoning Filter Wire Representation
+- **Status:** Proposed (awaiting owner sign-off)
+- **Decision:** Strictly separate `FilteredLeadsSummary` from `GapReason[]` both natively and on the wire. Never encode dust/poisoning suppression as a `GapReason`; expose `FilteredLeadsSummary { dust_count, poisoning_count, visible_lead_refs[], filter_active }` as a first-class sibling field on `CompactVerdict` and `ProjectedScreening`.
+- **Invariant:** Preserves mathematical soundness of `CompleteProofToken` (since dust/poisoning transfers are examined, deterministic, non-escalating leads) while keeping filtering transparent across UI, CSV, Print, and Demo.
+
+### `A00-7` — Canonical Causal Ordering Tuple *(Reassigned from draft `A00-5`; `A00-5` is Release & Merge Train)*
+- **Status:** Proposed (awaiting owner sign-off)
+- **Decision:** Dual-Scope Causal Order Law — intra-chain causal precedence is strictly lexicographical on `(block_number, tx_index, position)` (for Bitcoin: `(height, tx_index, vout_or_vin)`). Cross-chain bridge/intent precedence uses `(src_block_time, dst_block_time)` with a bounded `+60 s` clock-skew tolerance plus cryptographic message/vault proof.
+- **Invariant:** Eliminates timestamp-ordering edge cases on Bitcoin and same-block multi-action ordering faults on TRON.
+
+### `ARC-SCITT-01` — IETF SCITT Dual-Receipt & Detached Evidence Alignment
+- **Status:** Proposed (Clean-Slate Receipt Baseline)
+- **Decision:** Align `.ca-proof` self-proving receipts with ratified `IETF SCITT RFC 9943 / RFC 10103`: Dual-Receipt binding (immutable `COSE_Sign1` Layer A `ScreeningEvidenceBundle` digest <-> Layer B `PolicyEvaluation` statement stamped with `screening-core` binary digest), Detached Evidence salted Merkle selective disclosure (`SHA-256(salt_256 || RFC8785(leaf_json))` protecting `#574` withheld entries and proprietary attribution while permitting NDA/court proof verification), and Pre-Execution AI Action Authorization receipts (`mcp_action_proposals` + RFC 6902 patch + `args_sha256` before committing `canvas_versions`) over digest-only `Rekor v2` (`rekor-tiles`) + `RFC 3161` TSA + `Ed25519` / `ML-DSA-44`.
