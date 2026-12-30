@@ -9,8 +9,9 @@
 
 ## Navigation
 
-### Synchronized Specs & State
+### Synchronized Specs, Prompts & State
 - [`SYNC_PROTOCOL.md`](SYNC_PROTOCOL.md) — How Thread 1, Thread 2, and the local Neon orchestrator exchange decisions without context drift or security leaks.
+- [`prompts/THREAD1_ARCHITECTURE.md`](prompts/THREAD1_ARCHITECTURE.md) & [`prompts/THREAD2_OPTIMIZATION.md`](prompts/THREAD2_OPTIMIZATION.md) — Canonical thread renames & continuation prompts for both Gemini Pro threads.
 - [`docs/sync/CURRENT_STATE_2026_12_31.md`](docs/sync/CURRENT_STATE_2026_12_31.md) — Current reconciled milestone status, verified baseline metrics, and open gates.
 - [`docs/sync/DECISIONS.md`](docs/sync/DECISIONS.md) — Shared Architectural & Optimization Decision Register (including open Policy Rulings).
 
