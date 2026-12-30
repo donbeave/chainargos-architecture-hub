@@ -59,3 +59,35 @@ ChainArgos (`3.54M LOC`) already runs native late-2026 toolchains (`rustc 1.100.
 6. **Route-to-spec Playwright selection (+ Blood Browser `--network=none` dev loop)** (`12`-shard pre-baked Chromium + `WS-09` `74/74` gates every Merge Queue batch).
 7. **Move `Docs`, `Bulk-10k`, `Bulk provision`, and `Release perf` off PRs** (Merge Queue runs `Docs` + `Bulk provision`; staging QA auto-reverts regressions).
 8. **Explicit `quarantine.toml` for `81` known baseline failures (`61` gateway + `20` `velnor`)** (never Tier-A tests; hard-fails on any `1` new failure; ratchets to zero).
+
+---
+
+## 5. Net-New High-ROI Optimizations & Tooling Verdicts (Thread 2 Sync, 2026-12-31)
+
+### 5.1 Live Compiler & Ecosystem Tooling Verdicts (Dec 30–31)
+
+- **`0xtlt/forge v0.3.0` (`NO-GO` for PR/Release Critical Path):** Even with default-on zero-LLVM native codegen across 9 languages, prebuilt Rust `1.101.0`/`1.100.1`/`1.99.1` plugins, `forge-std`, and `forge test --fast`, keep `forge v0.3.0` out of `PHASE-B` EPYC rollout. At most run a time-boxed Linux x86_64 EPYC sanity check (`CARGO_TARGET_DIR=target-forge`, `FORGE_TURBO=1`, `FORGE_CGU_CACHE=verify`) *after* `396 -> 14` binary consolidation and `mbx` CoW seeding are live; never permit non-LLVM binaries on Tier-2 (`merge_group` / release).
+- **`indexable-inc/blaze` (`NO-GO` for PR / Merge Queue):** Two hard blockers from release notes & docs (`v0.20261202.1` / `v0.20261127.1`): (1) daemon fails to start on Linux `6.8` (`io_uring PBUF_RING`, `EINVAL`), risking bare-metal CI stability; (2) incomplete borrow checker catches only ~two-thirds of `rustc` borrow errors, allowing invalid Rust to compile and run locally. Restrict strictly to isolated local developer hot-reload experiments followed by authoritative `rustc` verification in Stage 0 / CI.
+- **`sha2` `asm` Feature (`Tier-A Caveat`):** Must be strictly target-gated (`[target.'cfg(not(target_arch = "wasm32"))'.dependencies]`) so `screening-core --features wasm` (`wasm32-unknown-unknown`) stays 100% green, benchmarked against AMD EPYC Zen 4 (`SHA-NI` + `AVX-512` `cpufeatures`) and Apple Silicon hardware intrinsics first, and checked against `#![forbid(unsafe_code)]` / dependency-audit policy.
+- **Backup Radar Candidates:** Track `kunobi-ninja/kache` (zero-copy content-addressed reflink cache for Rust & C/C++ across parallel AI worktrees) as backup insurance if the `20.89%` (`184,433`) unconsulted-compilation rate persists after `mbx 2.6.1+` + `MBX_CARGO_SHIM_MODE=1`; track `astral-experiments/ohm` (parallel `rustc` fork preserving real borrow checking) for Q1 2027 once Linux x86_64 stabilizes.
+
+### 5.2 Immovable `PHASE-B` EPYC Sequencing Lock
+
+- Rented compute shutdowns (**Jan 1** heavy `240 h/day` queue, **Jan 4** web `82–206m` p90 queue) require `3× 96c EPYC` provisioning (`288` threads / `375 GiB` RAM, XFS `reflink=1`) to run **in parallel** with Rank 1–3 fixes rather than serially behind them.
+- **Baked Runner Image (zero runtime installs):** Rust `1.101.0`, `mbx 2.6.1+`, `mold 3.1.0`, `cargo-nextest 0.9.154`, Bun `1.5.0`, Chromium `1.64.1` (kills `12 × 28–35s` downloads/PR), and internal `crates-mirror` CA bundle (unblocking `SP-08`'s gated `03-crates-mirror` layer).
+- **`1 GbE` LAN Ceiling (`~110 MB/s`):** Keep `mbx` seed stores (`800 GiB` janitor cap), `crates-mirror` pods, and XFS workspaces strictly **node-local** with sticky repository pod affinity (zero cross-node CAS/RBE).
+
+### 5.3 Four Net-New High-ROI Optimizations
+
+1. **Stage-0 `TREE_SHA` Skip-Cache, Path Filters & Speculative Merge Queue Batching (`4–6h`):**
+   - Compute `TREE_SHA=$(git rev-parse HEAD^{tree})` + toolchain/workflow digest in Stage 0 (`<10s`); if a signed green Check Run receipt already exists for that digest (e.g., DCO trailer edits, commit-message rewrites, branch renames, identical-tree rebases), short-circuit Stage 1 cleanly.
+   - Add explicit `on.paths` / `paths-ignore` to all `64/77` unfiltered workflows (zero Rust/Playwright runners on `*.md` / `docs/**`).
+   - Enable GitHub Merge Queue batching (`max_entries_to_build = 4`, auto-bisect on failure) to amortize Tier-2 heavy suites `4×`.
+2. **Two-Layer Node-Local XFS `FICLONE` & `tmpfs` DB Template Pool (`6–8h` bundled in `PHASE-B`):**
+   - Trusted `main` push lane writes node-local `/var/cache/ci/mbx-seed` (XFS `reflink=1`) + bare git mirror + pre-migrated `tmpfs` PG 19 template DB; ephemeral PR pods mount `mbx-seed` strictly `:ro`, execute `cp --reflink=always` (`<5 ms`) into `$RUNNER_TEMP/mbx`, and clone test DBs via `CREATE DATABASE ... TEMPLATE` (`<50 ms`) with sticky node affinity. Preserves `SP-08` PR/fork isolation (R5/R6).
+3. **`<2s` Stage-0 Anti-Test-Bloat & Profile-Hygiene Lints (`2–3h`):**
+   - Hard-fail on *new* violations (ratchet grandfathered entries down): `<= 3` top-level `tests/*.rs` binaries per consolidated Rust crate; ban `sleep(Duration::from_secs(>=5))` in tests without `#[ignore = "nightly-soak"]`; ban `RUSTFLAGS=` overrides in `mise.toml` / workflows that clobber `.cargo/config.toml` `mold` flags (`13` repos currently affected); ban CSS-class regex assertions in new Playwright `.spec.ts` specs in favor of ARIA role/label locators.
+4. **3-Tier Rust Compilation (`[profile.fast-release]` + `debug = "line-tables-only"`, `1–2h`):**
+   - `[profile.test]`: `opt-level = 0`, `debug = "line-tables-only"`, `incremental = false` (`[profile.test.package."*"] opt-level = 2`).
+   - `[profile.fast-release]`: `inherits = "release"`, `debug = "line-tables-only"`, `lto = "off"`, `codegen-units = 64` for `merge_group` throughput-ratio / soak gates (`bulk_is_faster_than_incremental`, `bulk_speed`, `speed_check`) and staging images — unblocking `opt-level = 0` PR tests across chain processors without breaking perf floors.
+   - `[profile.release]`: `lto = "thin"`, `codegen-units = 1` reserved for tagged production releases; use native `cargo` + `mold 3.1.0 --compact-debug` on Linux x86_64 PR CI (`cargo zigbuild` reserved for cross-compiled release artifacts).

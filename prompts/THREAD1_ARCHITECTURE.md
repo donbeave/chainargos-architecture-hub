@@ -45,6 +45,8 @@ TaskRock v2 Plan Items (read as needed for scope & dependency alignment):
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-A07.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B01.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B05.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B06.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B07.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-C02.md
 
 Read-only reference to Thread 2's optimization constraints (only consult when an optimization affects an architectural boundary):
