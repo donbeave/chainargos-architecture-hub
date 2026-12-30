@@ -50,7 +50,10 @@ TaskRock v2 Plan Items (read as needed for ROI sequencing & dependencies):
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B05.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B06.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B07.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B08.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B09.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-C02.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-C03.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-D01.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-D02.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-D03.md
