@@ -1,4 +1,4 @@
-# ChainArgos Master Target Architecture (`v15.0`)
+# ChainArgos Master Target Architecture (`v15.2`)
 
 > **Sanitized Public Architecture Reference (Thread 1 Domain)**
 > Zero secrets, zero internal network coordinates, zero restricted label data.
@@ -37,7 +37,7 @@ Stablecoins represent real digital fiat and are ChainArgos's #1 product priority
 
 ## 3. Lossless 3-Layer Wallet Screening v5 (`crates/screening-core`)
 
-1. **Layer A (`ScreeningEvidenceBundle`):** Private `CompleteProofToken` (only mintable by `coverage::prove()`), `ReadProgress`, `GapReason` (`13` typed variants incl. `ListLoadOld` dual clocks `loader>48h || edition>7d`, `IssuerFreezesBehind`, `PairNotRead`, `HistoryTruncated`, `InternalTracesAbsent`, `MissingBlockTime`, `WithheldLabel`, `PolicyCellUndefined`), 3-state `ThresholdCheck`, server-computed `AssetShare`, dual-direction `AssetDirectionTotal`, chain-validated `EvidenceRef` & `AssetScope`.
+1. **Layer A (`ScreeningEvidenceBundle`):** Private `CompleteProofToken = (DirectionProofToken<Inbound>, DirectionProofToken<Outbound>)` (only mintable by `coverage::prove()`; shared infrastructure/attribution gaps fail both tokens closed), `ReadProgress`, `GapReason` (`13` typed variants incl. `ListLoadOld` dual clocks `loader>48h || edition>7d`, `IssuerFreezesBehind`, `PairNotRead`, `HistoryTruncated`, `InternalTracesAbsent`, `MissingBlockTime`, `WithheldLabel`, `PolicyCellUndefined`), 3-state `ThresholdCheck`, server-computed `AssetShare`, dual-direction `AssetDirectionTotal`, chain-validated `EvidenceRef` & `AssetScope`.
 2. **Layer B (`PolicyEvaluation`):** Exhaustive 10 Findings + `R_ASSET` + `PendingCell[1..=7]`; independent dual-channel `HeadlineTier` + `Receive`/`Send` lattice (`NothingFound < CannotSay < CheckFirst < DoNot`); `NOTHING_FOUND_IN_WHAT_WAS_CHECKED` compile-enforced illegal under any gap, truncation, initial load, tip lag, or withheld label.
 3. **Layer C (`ProjectedScreening`):** Single pure IR driving all 7 surfaces; non-nullable `CompactVerdict` carrying `12` lossless `GapFlags` + `3`-variant `DirectionSlot` (`Evaluated | NotApplicable | AbsentInSavedVersion`) + immutable `evaluated_at_ms != saved_at_ms`; compiles to `screening-core.wasm` (~`60–100 KB`).
 
@@ -64,3 +64,13 @@ Stablecoins represent real digital fiat and are ChainArgos's #1 product priority
 1. **Indexing:** Pin Reth `2.10+` Storage V2 (`~2.31 TB` ETH archive, MDBX + append-only static files + RocksDB history indices) alongside `bnb-chain/reth-bsc` sharing one Rust `ExEx` crate emitting Arrow `RecordBatch`es in raw `U256` base units (never display-unit floats, never default missing decimals to `18`); extend cross-chain and drainer decoders with **ERC-7683 / ERC-7930**, **Permit2 Witness**, and **ERC-7821** batch-executor recognition (`HopStopReason::ExternalUnindexedChain`, pair transfer rows only).
 2. **`crates/screening-core`:** Mandate single-pass `O(n log k)` `BTreeMap`-indexed exposure/totals accumulators (eliminating `O(n^2)` paths and `HashMap` non-determinism), per-direction `DirectionProofToken`, wire-exposed `SupernodeBoundary`, dedicated `FilteredLeadsSummary` outside `GapReason[]`, and canonical `(block_number, tx_index, position)` intra-chain causality.
 3. **SCITT Receipts:** Adopt `IETF SCITT RFC 9943 / RFC 10103` Dual-Receipt (Layer A Evidence <-> Layer B Policy), Detached Evidence (salted Merkle `#574` / IP protection), and Pre-Execution AI Authorization profiles on top of digest-only `Rekor v2` (`rekor-tiles` / C2SP `tlog-tiles`) + independent `RFC 3161` TSA + `Ed25519` / `ML-DSA-44` dual signatures.
+
+---
+
+## Clean-Slate Formal Contracts (`v15.2` — Thread 1 Sync, 2026-12-31)
+
+1. **Proof Algebra & Dust Asymmetry:** `CompleteProofToken = (DirectionProofToken<Inbound>, DirectionProofToken<Outbound>)` with shared gaps failing both tokens closed; `FilteredLeadsSummary` suppresses unsolicited **inbound** dust/poisoning only while **outbound** subject-signed transfers remain active `R5` evidence.
+2. **Pre-Serialization `#574` Redaction Wall & `O(n log k)` Core:** Single-pass `BTreeMap<EvidenceRef, CanonicalEdge>` aggregation replaces `O(n^2)` exposure/totals loops; `RedactedAttribution` strips all entity/category/supernode metadata on `LabelLookupResult::Withheld` across all 6 read paths prior to serialization.
+3. **Canonical Arrow Ingestion (`ARC-EXEX-01`):** Standardize `AssetFlowBatch` (`FixedSizeBinary(32)` raw `U256`, `reorg_weight`, `is_rebasing_delta`), `CoordinationEdgeBatch`, `KeyRotationBatch`, and `IntentAndDrainerBatch` across all `5+1` chains.
+4. **IVM & Watermark Boundary (`ARC-IVM-01`):** RisingWave owns bounded SQL IVM (`RealTimeViewStore`); embedded `dbsp` owns recursive clustering (`ClusterGraphEngine`); proof tokens mint strictly against finalized aligned block-pin watermarks, never `1 s` streaming checkpoints.
+5. **SCITT Wire & Grounded AI (`ARC-SCITT-01`, `ARC-UX-01`):** Formalize `chainargos.scitt.bundle.v1` (Layer A <-> Layer B dual `COSE_Sign1`, salted Merkle selective disclosure, digest-only Rekor v2 + RFC 3161 TSA + `Ed25519`/`ML-DSA-44`, pre-execution `AiActionAuthStatement`) and Panoptes `ClaimRef` JSON-Pointer grounding.

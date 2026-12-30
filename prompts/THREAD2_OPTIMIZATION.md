@@ -34,6 +34,7 @@ TaskRock v2 Plan Items (read as needed for ROI sequencing & dependencies):
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/E-ScreeningV5.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/E-InfraSpeed.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/E-Monorepo.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/E-CleanSlateSpecs.md
 - Milestones:
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/M-Priority1.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/M-Priority2.md
@@ -50,6 +51,9 @@ TaskRock v2 Plan Items (read as needed for ROI sequencing & dependencies):
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B06.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B07.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-C02.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-D01.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-D02.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-D03.md
 
 ## Strict Separation of Concerns
 - **You own (Thread 2):** CI/CD topology (Stage 0 `<10s` pre-flight, 4-Layer Verification Pyramid, Mode-2 Direct Checks), test-suite shrinking & tiering (`396 -> 14` bins, `quarantine.toml`, anti-test-bloat lints), Rust/TS compilers/linkers/caches (`[profile.fast-release]`, `line-tables-only`, `sha2 asm`, `RUSTFLAGS` fix, `mbx` Two-Layer XFS `reflink=1` CoW seeds, `mold`/`wild`, `blaze`/`forge v0.3.0` selective EPYC checks, `tsrs`, pre-baked Chromium), bare-metal EPYC pool scaling, Zero-Build Reviewer Contracts, polyrepo -> monorepo + speculative merge-queue mechanics, and `CPU_FREE` vs `CPU_HEAVY` fleet scheduling.

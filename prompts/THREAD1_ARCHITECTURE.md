@@ -32,6 +32,7 @@ TaskRock v2 Plan Items (read as needed for scope & dependency alignment):
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/E-ScreeningV5.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/E-InfraSpeed.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/E-Monorepo.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/E-CleanSlateSpecs.md
 - Milestones:
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/M-Priority1.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/M-Priority2.md
@@ -48,6 +49,9 @@ TaskRock v2 Plan Items (read as needed for scope & dependency alignment):
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B06.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-B07.md
   - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-C02.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-D01.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-D02.md
+  - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/plan/items/T-D03.md
 
 Read-only reference to Thread 2's optimization constraints (only consult when an optimization affects an architectural boundary):
 - https://raw.githubusercontent.com/donbeave/chainargos-architecture-hub/main/docs/optimization/CI_VERIFICATION_AND_AGENT_SPEED.md

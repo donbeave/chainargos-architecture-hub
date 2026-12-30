@@ -16,7 +16,7 @@
 - [`docs/sync/DECISIONS.md`](docs/sync/DECISIONS.md) — Shared Architectural & Optimization Decision Register (including open Policy Rulings).
 
 ### Thread 1 — Clean-Slate Architecture & Product Design
-- [`docs/architecture/MASTER_ARCHITECTURE_V15.md`](docs/architecture/MASTER_ARCHITECTURE_V15.md) — Finalized target architecture (`v15.0`): `5+1` blockchain scope, CAIP-19 `StablecoinRegistry`, 3-layer Wallet Screening v5 (`crates/screening-core`), OLTP/OLAP/CDC/IVM stack, self-proving SCITT/Rekor v2 receipts, firewalled `sentinel-ml-svc`, workstation `56 px` UX, and Tier-A invariants.
+- [`docs/architecture/MASTER_ARCHITECTURE_V15.md`](docs/architecture/MASTER_ARCHITECTURE_V15.md) — Finalized target architecture (`v15.2`): `5+1` blockchain scope, CAIP-19 `StablecoinRegistry`, 3-layer Wallet Screening v5 (`crates/screening-core`), OLTP/OLAP/CDC/IVM stack, self-proving SCITT/Rekor v2 receipts, firewalled `sentinel-ml-svc`, workstation `56 px` UX, and Tier-A invariants.
 
 ### Thread 2 — Velocity, CI/CD & Ecosystem Optimization
 - [`docs/optimization/CI_VERIFICATION_AND_AGENT_SPEED.md`](docs/optimization/CI_VERIFICATION_AND_AGENT_SPEED.md) — ROI Priority Matrix, 4-Layer Verification Pyramid, Stage 0 `<10s` pre-flight, Zero-Build Reviewer Contract, Test-Suite Shrinking Plan, Rust/Frontend/EPYC build overhaul, and Top 8 Hard Trade-offs.
